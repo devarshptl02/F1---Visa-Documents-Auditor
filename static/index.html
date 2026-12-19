@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F-1 Visa Local AI Copilot</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: #0f172a;
+      --bg-card: #131c31;
+      --bg-card-hover: #18233d;
+      --border: #24324f;
+      --border-focus: #3b82f6;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --high-bg: rgba(239, 68, 68, 0.12);
+      --high-border: #ef4444;
+      --high-text: #fca5a5;
+      --med-bg: rgba(245, 158, 11, 0.12);
+      --med-border: #f59e0b;
+      --med-text: #fcd34d;
+      --low-bg: rgba(56, 189, 248, 0.12);
+      --low-border: #38bdf8;
+      --low-text: #7dd3fc;
+      --ok-bg: rgba(16, 185, 129, 0.12);
+      --ok-border: #10b981;
+      --ok-text: #6ee7b7;
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top center, #111c38 0%, var(--bg-base) 55%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 2.25rem;
+    }
+
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--ok-text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      margin-bottom: 1.1rem;
+    }
+
+    .header h1 {
+      font-size: clamp(1.75rem, 3vw, 2.4rem);
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    /* Upload Section */
+    .panel {
+      background: rgba(19, 28, 49, 0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 2rem;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.6rem 1.1rem;
+      min-height: 175px;
+      border-radius: 12px;
+      border: 1.5px dashed #33466d;
+      background: rgba(11, 17, 32, 0.65);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .dropzone.has-file {
+      border-style: solid;
+      border-color: var(--ok-border);
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .dz-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #60a5fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .dropzone.has-file .dz-icon {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--ok-text);
+    }
+
+    .dz-title {
+      font-weight: 650;
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .dz-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    .dz-file {
+      margin-top: 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ok-text);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .hint-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 0.85rem 1.75rem;
+      font-size: 0.98rem;
+      font-weight: 650;
+      color: #ffffff;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px var(--accent-glow);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      min-width: 220px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .btn-primary.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Error Banner */
+    .error-banner {
+      display: none;
+      padding: 0.95rem 1.15rem;
+      border-radius: 10px;
+      background: var(--high-bg);
+      border: 1px solid var(--high-border);
+      color: var(--high-text);
+      font-size: 0.92rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Results */
+    .results-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--radius);
+      margin-bottom: 1.75rem;
+      border: 1.5px solid;
+    }
+
+    .status-banner.failed {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: var(--high-border);
+    }
+
+    .status-banner.passed {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .status-title {
+      font-size: 1.2rem;
+      font-weight: 750;
+      margin-bottom: 0.2rem;
+    }
+
+    .status-banner.failed .status-title { color: var(--high-text); }
+    .status-banner.passed .status-title { color: var(--ok-text); }
+
+    .status-summary {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .flag-count-pill {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+    }
+
+    .section-heading {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.9rem;
+    }
+
+    /* Red-Flag Alert Cards */
+    .flags-list {
+      display: grid;
+      gap: 0.95rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .flag-card {
+      border-radius: 12px;
+      padding: 1.15rem 1.35rem;
+      border-left: 5px solid;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .flag-card.HIGH {
+      border-left-color: var(--high-border);
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.13) 0%, var(--bg-card) 42%);
+    }
+
+    .flag-card.MEDIUM {
+      border-left-color: var(--med-border);
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.13) 0%, var(--bg-card) 42%);
+    }
+
+    .flag-card.LOW {
+      border-left-color: var(--low-border);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.12) 0%, var(--bg-card) 42%);
+    }
+
+    .flag-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .severity-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .severity-badge.HIGH {
+      background: var(--high-border);
+      color: #ffffff;
+    }
+
+    .severity-badge.MEDIUM {
+      background: var(--med-border);
+      color: #111827;
+    }
+
+    .severity-badge.LOW {
+      background: var(--low-border);
+      color: #082f49;
+    }
+
+    .flag-field {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .flag-reason {
+      font-size: 0.94rem;
+      color: #e2e8f0;
+    }
+
+    /* Profile Cards */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.15rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .profile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.35rem;
+    }
+
+    .profile-card-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+      color: #93c5fd;
+    }
+
+    .kv-list {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .kv-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.85rem;
+      font-size: 0.88rem;
+    }
+
+    .kv-label {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .kv-value {
+      font-weight: 600;
+      text-align: right;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .kv-value.mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Raw JSON drawer */
+    details.json-drawer {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.2rem;
+    }
+
+    details.json-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    details.json-drawer pre {
+      margin-top: 0.85rem;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #060911;
+      border: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="offline-badge">🔒 100% Local Offline AI — Zero Cloud Uploads</div>
+      <h1>F-1 Visa Packet Extractor &amp; Auditor</h1>
+      <p>
+        Upload an applicant's Passport, University Admit Letter, and Bank Statement PDFs.
+        Extraction, local OCR fallback, and cross-document compliance checks run completely offline.
+      </p>
+    </header>
+
+    <section class="panel">
+      <form id="auditForm">
+        <div class="upload-grid">
+          <label class="dropzone" id="dz-passport">
+            <input type="file" id="passport" name="passport" accept=".pdf,application/pdf" required />
+            <div class="dz-icon">🛂</div>
+            <div class="dz-title">Passport PDF</div>
+            <div class="dz-sub">Drop PDF here or click to browse</div>
+            <div class="dz-file" id="name-passport" style="display:none;"></div>
+          </label>
+
+          <label class="dropzone" id="dz-admit">
+            <input type="file" id="admit_letter" name="admit_letter" accept=".pdf,application/pdf" required />
+            <div class="dz-icon">🎓</div>
+            <div class="dz-title">Admit Letter PDF</div>
+            <div class="dz-sub">Drop PDF here or click to browse</div>
+            <div class="dz-file" id="name-admit" style="display:none;"></div>
+          </label>
+
+          <label class="dropzone" id="dz-bank">
+            <input type="file" id="bank_statement" name="bank_statement" accept=".pdf,application/pdf" required />
+            <div class="dz-icon">🏦</div>
+            <div class="dz-title">Bank Statement PDF</div>
+            <div class="dz-sub">Drop PDF here or click to browse</div>
+            <div class="dz-file" id="name-bank" style="display:none;"></div>
+          </label>
+        </div>
+
+        <div class="action-bar">
+          <span class="hint-text" id="statusText">
+            Local pipeline: PyMuPDF / RapidOCR &rarr; LangGraph &rarr; Ollama (qwen3.5:9b)
+          </span>
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="btnLabel">Audit Visa Packet</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <section class="results-section" id="resultsSection">
+      <div class="status-banner" id="statusBanner">
+        <div>
+          <div class="status-title" id="statusTitle"></div>
+          <div class="status-summary" id="statusSummary"></div>
+        </div>
+        <div class="flag-count-pill" id="flagCountPill"></div>
+      </div>
+
+      <h2 class="section-heading">Red-Flag Audit Alerts</h2>
+      <div class="flags-list" id="flagsList"></div>
+
+      <h2 class="section-heading">Extracted Client Profile</h2>
+      <div class="profile-grid" id="profileGrid"></div>
+
+      <details class="json-drawer">
+        <summary>View Raw Extracted &amp; Audit JSON</summary>
+        <pre id="rawJson"></pre>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    const inputs = [
+      { inputId: "passport", zoneId: "dz-passport", labelId: "name-passport" },
+      { inputId: "admit_letter", zoneId: "dz-admit", labelId: "name-admit" },
+      { inputId: "bank_statement", zoneId: "dz-bank", labelId: "name-bank" },
+    ];
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1048576).toFixed(2) + " MB";
+    }
+
+    function updateDropzone(input, zone, label) {
+      const file = input.files && input.files[0];
+      if (file) {
+        zone.classList.add("has-file");
+        label.textContent = file.name + " (" + formatBytes(file.size) + ")";
+        label.style.display = "inline-block";
+      } else {
+        zone.classList.remove("has-file");
+        label.textContent = "";
+        label.style.display = "none";
+      }
+    }
+
+    inputs.forEach(({ inputId, zoneId, labelId }) => {
+      const input = document.getElementById(inputId);
+      const zone = document.getElementById(zoneId);
+      const label = document.getElementById(labelId);
+
+      input.addEventListener("change", () => updateDropzone(input, zone, label));
+
+      zone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        zone.classList.add("dragover");
+      });
+      zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          input.files = e.dataTransfer.files;
+          updateDropzone(input, zone, label);
+        }
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatMoney(val, currencyCode = "USD") {
+      if (typeof val !== "number" || Number.isNaN(val)) return escapeHtml(val);
+      const code = (currencyCode || "USD").toUpperCase();
+      const formatted = val.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      if (code === "USD") return "$" + formatted;
+      if (code === "INR") return "₹" + formatted + " (INR)";
+      return code + " " + formatted;
+    }
+
+    function renderProfileCard(title, rows) {
+      const items = rows
+        .map(([k, v, isMono]) => `
+          <div class="kv-item">
+            <span class="kv-label">${escapeHtml(k)}</span>
+            <span class="kv-value ${isMono ? "mono" : ""}">${escapeHtml(v ?? "N/A")}</span>
+          </div>
+        `)
+        .join("");
+
+      return `
+        <div class="profile-card">
+          <div class="profile-card-title">${title}</div>
+          <div class="kv-list">${items}</div>
+        </div>
+      `;
+    }
+
+    function renderResults(data) {
+      const { extracted, audit_report, reference_date } = data;
+      const resultsSection = document.getElementById("resultsSection");
+      const statusBanner = document.getElementById("statusBanner");
+      const statusTitle = document.getElementById("statusTitle");
+      const statusSummary = document.getElementById("statusSummary");
+      const flagCountPill = document.getElementById("flagCountPill");
+      const flagsList = document.getElementById("flagsList");
+      const profileGrid = document.getElementById("profileGrid");
+      const rawJson = document.getElementById("rawJson");
+
+      const flags = audit_report.red_flags || [];
+      const passed = Boolean(audit_report.passed);
+
+      statusBanner.className = "status-banner " + (passed ? "passed" : "failed");
+      statusTitle.textContent = passed ? "✅ Visa Packet Passed Compliance Audit" : "⚠️ Compliance Red Flags Detected";
+      statusSummary.textContent = audit_report.summary || "";
+      flagCountPill.textContent = `${flags.length} Red Flag${flags.length === 1 ? "" : "s"} | Ref: ${reference_date || ""}`;
+
+      if (flags.length === 0) {
+        flagsList.innerHTML = `
+          <div class="flag-card LOW" style="border-left-color: var(--ok-border);">
+            <div class="flag-header">
+              <span class="severity-badge" style="background: var(--ok-border); color: #052e16;">CLEAR</span>
+              <span class="flag-field">all_checks</span>
+            </div>
+            <div class="flag-reason">No passport expiry, name spelling, or financial shortfall discrepancies found.</div>
+          </div>
+        `;
+      } else {
+        flagsList.innerHTML = flags
+          .map((flag) => {
+            const sev = (flag.severity || "HIGH").toUpperCase();
+            return `
+              <div class="flag-card ${escapeHtml(sev)}">
+                <div class="flag-header">
+                  <span class="severity-badge ${escapeHtml(sev)}">${escapeHtml(sev)}</span>
+                  <span class="flag-field">${escapeHtml(flag.field)}</span>
+                </div>
+                <div class="flag-reason">${escapeHtml(flag.reason)}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      const p = extracted.passport_data || {};
+      const a = extracted.admit_data || {};
+      const b = extracted.bank_data || {};
+
+      profileGrid.innerHTML =
+        renderProfileCard("🛂 Passport Biographical Data", [
+          ["Full Name", p.full_name, false],
+          ["Date of Birth", p.dob, true],
+          ["Passport No.", p.passport_number, true],
+          ["Expiry Date", p.expiry_date, true],
+          ["Nationality", p.nationality || "Not extracted", false],
+        ]) +
+        renderProfileCard("🎓 University Admission &amp; I-20", [
+          ["University", a.university_name, false],
+          ["Admit Term", a.admit_term, false],
+          ["Student Name", a.student_name, false],
+          ["I-20 Est. Cost", formatMoney(a.i20_estimated_cost, "USD"), true],
+          ["Program", a.program || "Not extracted", false],
+        ]) +
+        renderProfileCard("🏦 Financial Sponsor Statement", [
+          ["Account Holder", b.account_holder, false],
+          ["Detected Currency", (b.currency || "USD").toUpperCase(), true],
+          ["Original Balance", formatMoney(b.closing_balance, b.currency || "USD"), true],
+          [
+            "USD Equivalent",
+            b.closing_balance_usd != null
+              ? formatMoney(b.closing_balance_usd, "USD") + (b.exchange_rate ? ` (${b.exchange_rate})` : "")
+              : formatMoney(b.closing_balance, "USD"),
+            true,
+          ],
+          ["Bank Name", b.bank_name || "Not extracted", false],
+          ["Period", b.statement_period || "Not extracted", true],
+        ]);
+
+      rawJson.textContent = JSON.stringify(data, null, 2);
+      resultsSection.style.display = "block";
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const form = document.getElementById("auditForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const btnLabel = document.getElementById("btnLabel");
+    const statusText = document.getElementById("statusText");
+    const errorBanner = document.getElementById("errorBanner");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBanner.style.display = "none";
+
+      const passportFile = document.getElementById("passport").files[0];
+      const admitFile = document.getElementById("admit_letter").files[0];
+      const bankFile = document.getElementById("bank_statement").files[0];
+
+      if (!passportFile || !admitFile || !bankFile) {
+        errorBanner.textContent = "Please upload all three required PDFs before running the audit.";
+        errorBanner.style.display = "block";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("passport", passportFile);
+      formData.append("admit_letter", admitFile);
+      formData.append("bank_statement", bankFile);
+
+      submitBtn.disabled = true;
+      submitBtn.classList.add("loading");
+      btnLabel.textContent = "Auditing Offline...";
+
+      const startedAt = Date.now();
+      const timer = setInterval(() => {
+        const secs = Math.floor((Date.now() - startedAt) / 1000);
+        statusText.textContent = `Running local OCR & Ollama (qwen3.5:9b)... ${secs}s elapsed`;
+      }, 1000);
+
+      try {
+        const resp = await fetch("/audit-packet", {
+          method: "POST",
+          body: formData,
+        });
+
+        const payload = await resp.json();
+        if (!resp.ok) {
+          throw new Error(payload.detail || "Audit request failed.");
+        }
+
+        renderResults(payload);
+        const totalSecs = Math.floor((Date.now() - startedAt) / 1000);
+        statusText.textContent = `Completed locally in ${totalSecs}s — Zero external network calls.`;
+      } catch (err) {
+        errorBanner.textContent = "Error: " + (err.message || "Unable to complete audit.");
+        errorBanner.style.display = "block";
+        statusText.textContent = "Audit failed. Verify local Ollama service is running.";
+      } finally {
+        clearInterval(timer);
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("loading");
+        btnLabel.textContent = "Audit Visa Packet";
+      }
+    });
+  </script>
+</body>
+</html>
